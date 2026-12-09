@@ -18,6 +18,7 @@ const Order = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedProducts, setSelectedProducts] = useState<Product[]>([]);
   const [orderLocation, setOrderLocation] = useState<OrderLocationData>();
+  const [lastOrderKey, setLastOrderKey] = useState<string>();
   const totalPrice = selectedProducts.reduce((sum, item) => sum + item.price, 0);
 
   useEffect(() => {
@@ -39,14 +40,40 @@ const Order = () => {
   };
 
   const handleSubmit = () => {
+    if (selectedProducts.length === 0) {
+      toast.warning('Selecione ao menos um produto');
+      return;
+    }
+
+    if (!orderLocation) {
+      toast.warning('Selecione o endereço de entrega');
+      return;
+    }
+
+    // Mesmo pedido = mesmos produtos (em qualquer ordem) para o mesmo endereço.
+    const orderKey = JSON.stringify({
+      products: selectedProducts.map(({ id }) => id).sort((a, b) => a - b),
+      address: orderLocation.address,
+      latitude: orderLocation.latitude,
+      longitude: orderLocation.longitude,
+    });
+
+    // eslint-disable-next-line no-alert
+    if (orderKey === lastOrderKey && !window.confirm(
+      'Você já fez um pedido com estes mesmos produtos para este endereço. Deseja mesmo fazer outro pedido?',
+    )) {
+      return;
+    }
+
     const productsIds = selectedProducts.map(({ id }) => ({ id }));
     const payload = {
-      ...orderLocation!,
+      ...orderLocation,
       products: productsIds,
     };
 
     saveOrder(payload).then((response) => {
       toast.success(`Pedido enviado com sucesso! N° ${response.data.id}`);
+      setLastOrderKey(orderKey);
       setSelectedProducts([]);
     })
       .catch(() => {
