@@ -16,6 +16,13 @@ const fetchProducts = () => axios.get<Product[]>(`${API_URL}/products`)
 
 export const fetchLocalMapBox = (local: string) => axios(`https://api.mapbox.com/geocoding/v5/mapbox.places/${local}.json?access_token=${mapboxToken}`);
 
-export const saveOrder = (payload: OrderPayload) => axios.post(`${API_URL}/orders`, payload);
+let lastOrderId = 0;
+
+// A API Node só expõe GET /products, então o envio do pedido é simulado no front.
+// eslint-disable-next-line no-unused-vars
+export const saveOrder = (payload: OrderPayload) => {
+  lastOrderId += 1;
+  return Promise.resolve({ data: { id: lastOrderId } });
+};
 
 export default fetchProducts;
