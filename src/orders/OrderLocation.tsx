@@ -6,6 +6,7 @@ import {
   Popup,
 } from 'react-leaflet';
 import AsyncSelect from 'react-select/async';
+import { toast } from 'react-toastify';
 
 import { fetchLocalMapBox } from '../api';
 import { OrderLocationData } from './types';
@@ -36,18 +37,23 @@ const OrderLocation = ({ onChangeLocation }: Props) => {
 
   // eslint-disable-next-line no-unused-vars
   const loadOptions = async (inputValue: string, callback: (places: Place[]) => void) => {
-    const response = await fetchLocalMapBox(inputValue);
+    try {
+      const response = await fetchLocalMapBox(inputValue);
 
-    const places = response.data.features.map((item: any) => ({
-      label: item.place_name,
-      value: item.place_name,
-      position: {
-        lat: item.center[1],
-        lng: item.center[0],
-      },
-    }));
+      const places = response.data.features.map((item: any) => ({
+        label: item.place_name,
+        value: item.place_name,
+        position: {
+          lat: item.center[1],
+          lng: item.center[0],
+        },
+      }));
 
-    callback(places);
+      callback(places);
+    } catch {
+      toast.warning('Erro ao buscar endereço', { toastId: 'mapbox-error' });
+      callback([]);
+    }
   };
 
   const handleChangeSelect = (place: Place) => {
