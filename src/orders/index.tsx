@@ -15,6 +15,7 @@ import { OrderLocationData, Product } from './types';
 
 const Order = () => {
   const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [selectedProducts, setSelectedProducts] = useState<Product[]>([]);
   const [orderLocation, setOrderLocation] = useState<OrderLocationData>();
   const totalPrice = selectedProducts.reduce((sum, item) => sum + item.price, 0);
@@ -22,7 +23,8 @@ const Order = () => {
   useEffect(() => {
     fetchProducts()
       .then((response) => setProducts(response.data))
-      .catch((error) => toast.warning(error));
+      .catch(() => toast.warning('Erro ao carregar produtos'))
+      .finally(() => setIsLoading(false));
   }, []);
 
   const handleSelectProduct = (product: Product) => {
@@ -55,6 +57,9 @@ const Order = () => {
     <>
       <div className="orders-container">
         <StepsHeader />
+        {isLoading && (
+          <p className="orders-loading">Carregando produtos... (o servidor pode levar alguns segundos para acordar)</p>
+        )}
         <ProductsList
           products={products}
           onSelectProduct={handleSelectProduct}
